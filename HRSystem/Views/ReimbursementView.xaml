@@ -1,0 +1,116 @@
+﻿<UserControl x:Class="HRSystem.Views.ReimbursementView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             mc:Ignorable="d" 
+             d:DesignHeight="700" d:DesignWidth="1100"
+             FontFamily="{DynamicResource MaterialDesignFont}"
+             TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+             Background="{DynamicResource MaterialDesignPaper}">
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,24">
+            <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
+                <TextBlock Text="Reimbursement" Style="{StaticResource MaterialDesignHeadline4TextBlock}" FontWeight="Bold"/>
+                <TextBlock Text="Klaim penggantian biaya operasional" Style="{StaticResource MaterialDesignBody1TextBlock}" Opacity="0.6" Margin="0,4,0,0"/>
+            </StackPanel>
+
+            <Button Click="BtnAjukan_Click"
+                    HorizontalAlignment="Right" VerticalAlignment="Center"
+                    Style="{StaticResource MaterialDesignRaisedButton}"
+                    ToolTip="Buat klaim baru">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="Plus" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="Klaim Baru" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="0,0,0,24">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <materialDesign:Card Grid.Column="0" Margin="0,0,16,0" Padding="16" UniformCornerRadius="8">
+                <StackPanel>
+                    <TextBlock Text="Total Klaim Bulan Ini" Opacity="0.7" FontSize="12"/>
+                    <TextBlock x:Name="TxtTotalKlaim" Text="Rp 0" FontSize="24" FontWeight="Bold" Margin="0,8"/>
+                    <materialDesign:PackIcon Kind="ChartBar" HorizontalAlignment="Right" Width="24" Height="24" Opacity="0.5"/>
+                </StackPanel>
+            </materialDesign:Card>
+
+            <materialDesign:Card Grid.Column="1" Margin="0,0,16,0" Padding="16" UniformCornerRadius="8">
+                <StackPanel>
+                    <TextBlock Text="Menunggu Persetujuan" Opacity="0.7" FontSize="12"/>
+                    <TextBlock x:Name="TxtPending" Text="0" FontSize="24" FontWeight="Bold" Margin="0,8"/>
+                    <materialDesign:PackIcon Kind="ClockTimeThreeOutline" HorizontalAlignment="Right" Width="24" Height="24" Opacity="0.5"/>
+                </StackPanel>
+            </materialDesign:Card>
+
+            <materialDesign:Card Grid.Column="2" Padding="16" UniformCornerRadius="8">
+                <StackPanel>
+                    <TextBlock Text="Status Terakhir" Opacity="0.7" FontSize="12"/>
+                    <TextBlock x:Name="TxtStatus" Text="-" FontSize="24" FontWeight="Bold" Margin="0,8"/>
+                    <materialDesign:PackIcon Kind="CheckCircleOutline" HorizontalAlignment="Right" Width="24" Height="24" Opacity="0.5"/>
+                </StackPanel>
+            </materialDesign:Card>
+        </Grid>
+
+        <materialDesign:Card Grid.Row="2" UniformCornerRadius="8" materialDesign:ElevationAssist.Elevation="Dp2" Padding="0">
+            <DataGrid x:Name="dgReimburse" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                      HeadersVisibility="Column" Background="White" BorderThickness="0"
+                      materialDesign:DataGridAssist.ColumnHeaderPadding="16">
+
+                <DataGrid.Resources>
+                    <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource MaterialDesignDataGridColumnHeader}">
+                        <Setter Property="FontWeight" Value="Bold"/>
+                        <Setter Property="Foreground" Value="{DynamicResource PrimaryHueMidBrush}"/>
+                    </Style>
+                </DataGrid.Resources>
+
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Tanggal" Binding="{Binding Tanggal}" Width="120" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnStyle}"/>
+                    <DataGridTextColumn Header="Nominal" Binding="{Binding Nominal}" Width="140" FontWeight="Bold"/>
+                    <DataGridTextColumn Header="Kategori" Binding="{Binding Kategori}" Width="150"/>
+                    <DataGridTextColumn Header="Keterangan" Binding="{Binding Keterangan}" Width="*"/>
+
+                    <DataGridTemplateColumn Header="Status" Width="120">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border Background="{Binding StatusBgColor}" CornerRadius="12" Padding="12,4" HorizontalAlignment="Center">
+                                    <TextBlock Text="{Binding Status}" Foreground="White" FontSize="11" FontWeight="Bold"/>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="Aksi" Width="70">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource MaterialDesignIconButton}" 
+                                        ToolTip="Hapus Data" 
+                                        Click="BtnHapus_Click" 
+                                        Tag="{Binding Id}"
+                                        Foreground="Red"
+                                        Width="30" Height="30">
+                                    <materialDesign:PackIcon Kind="TrashCanOutline" />
+                                </Button>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                </DataGrid.Columns>
+            </DataGrid>
+        </materialDesign:Card>
+    </Grid>
+</UserControl>

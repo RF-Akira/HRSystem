@@ -1,0 +1,53 @@
+﻿<Window x:Class="HRSystem.Views.FormReimbursementView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="Form Reimbursement" Height="550" Width="450"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+        TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+        Background="{DynamicResource MaterialDesignPaper}"
+        FontFamily="{DynamicResource MaterialDesignFont}">
+
+    <Grid Margin="20">
+        <StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+                <materialDesign:PackIcon Kind="ReceiptTextCheck" Width="25" Height="25" Foreground="#1565C0" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <TextBlock Text="Klaim Reimbursement" FontSize="20" FontWeight="Bold" Foreground="#1565C0" VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <DatePicker x:Name="DpTanggal" materialDesign:HintAssist.Hint="Tanggal Transaksi" 
+                        Style="{StaticResource MaterialDesignOutlinedDatePicker}" Margin="0,0,0,20"/>
+
+            <TextBox x:Name="TxtNominal" materialDesign:HintAssist.Hint="Total Biaya (Rp)" 
+                     Style="{StaticResource MaterialDesignOutlinedTextBox}" Margin="0,0,0,20"
+                     PreviewTextInput="TxtNominal_PreviewTextInput"/>
+
+            <ComboBox x:Name="CmbKategori" materialDesign:HintAssist.Hint="Kategori Pengeluaran" 
+                      Style="{StaticResource MaterialDesignOutlinedComboBox}" Margin="0,0,0,20">
+                <ComboBoxItem Content="Transportasi / Bensin"/>
+                <ComboBoxItem Content="Makan / Konsumsi"/>
+                <ComboBoxItem Content="Medis / Kesehatan"/>
+                <ComboBoxItem Content="Peralatan Kantor"/>
+                <ComboBoxItem Content="Lainnya"/>
+            </ComboBox>
+
+            <TextBox x:Name="TxtKeterangan" materialDesign:HintAssist.Hint="Detail Keterangan / Bukti"
+                     Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                     Height="100" TextWrapping="Wrap" AcceptsReturn="True"
+                     VerticalScrollBarVisibility="Auto" Margin="0,0,0,30"/>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Button Grid.Column="0" Content="Batal" Click="BtnBatal_Click" 
+                        Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,10,0" BorderBrush="Red" Foreground="Red"/>
+
+                <Button Grid.Column="1" Content="Ajukan Klaim" Click="BtnKirim_Click" 
+                        Style="{StaticResource MaterialDesignRaisedButton}" Background="#1565C0" BorderBrush="#1565C0"/>
+            </Grid>
+        </StackPanel>
+    </Grid>
+</Window>
