@@ -1,0 +1,199 @@
+﻿<Window x:Class="HRSystem.Views.DashboardAdmin"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        mc:Ignorable="d"
+        Title="Dashboard Admin" Height="700" Width="1200"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+        TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+        Background="{DynamicResource MaterialDesignPaper}"
+        FontFamily="{DynamicResource MaterialDesignFont}">
+
+    <Grid Background="#F5F5F5">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="White" BorderBrush="#EEEEEE" BorderThickness="0,0,1,0">
+            <StackPanel Margin="20">
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,40">
+                    <materialDesign:PackIcon Kind="Domain" Width="30" Height="30" Foreground="#1565C0"/>
+                    <TextBlock Text="HR SYSTEM" FontSize="20" FontWeight="Bold" Margin="10,0,0,0" VerticalAlignment="Center" Foreground="#333"/>
+                </StackPanel>
+
+                <Button x:Name="BtnMenuDashboard" Click="MenuDashboard_Click"
+                        Style="{StaticResource MaterialDesignFlatButton}" HorizontalContentAlignment="Left" Height="50" Margin="0,5" Background="#E3F2FD">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="ViewDashboard" Margin="0,0,15,0" Foreground="#1565C0"/>
+                        <TextBlock Text="Dashboard" Foreground="#1565C0" FontWeight="Bold"/>
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="BtnMenuPegawai" Click="MenuPegawai_Click"
+                        Style="{StaticResource MaterialDesignFlatButton}" HorizontalContentAlignment="Left" Height="50" Margin="0,5" Foreground="Gray">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="AccountGroup" Margin="0,0,15,0"/>
+                        <TextBlock Text="Data Pegawai &amp; Izin"/>
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource MaterialDesignFlatButton}" HorizontalContentAlignment="Left" Height="50" Margin="0,5" Foreground="Gray">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="CalendarCheck" Margin="0,0,15,0"/>
+                        <TextBlock Text="Absensi"/>
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource MaterialDesignFlatButton}" HorizontalContentAlignment="Left" Height="50" Margin="0,5" Foreground="Red">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="Logout" Margin="0,0,15,0" Foreground="Red"/>
+                        <TextBlock Text="Keluar" Foreground="Red"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Column="1" Margin="30">
+
+            <Grid x:Name="ViewDashboard" Visibility="Visible">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Margin="0,0,0,30">
+                    <TextBlock Text="Dashboard Admin" FontSize="28" FontWeight="Bold" Foreground="#333"/>
+                    <TextBlock Text="Kelola data pegawai dan aktivitas hari ini." Foreground="Gray" Margin="0,5,0,0"/>
+                </StackPanel>
+
+                <WrapPanel Grid.Row="1">
+                    <materialDesign:Card Width="220" Padding="20" Margin="0,0,20,20" UniformCornerRadius="10">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <materialDesign:PackIcon Kind="AccountGroup" Width="30" Height="30" Foreground="#1565C0"/>
+                            </StackPanel>
+                            <TextBlock Text="156" FontSize="36" FontWeight="Bold" Foreground="#333"/>
+                            <TextBlock Text="Total Pegawai" Foreground="Gray"/>
+                        </StackPanel>
+                    </materialDesign:Card>
+
+                    <materialDesign:Card Width="220" Padding="20" Margin="0,0,20,20" UniformCornerRadius="10">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <materialDesign:PackIcon Kind="AccountCheck" Width="30" Height="30" Foreground="Green"/>
+                            </StackPanel>
+                            <TextBlock Text="142" FontSize="36" FontWeight="Bold" Foreground="#333"/>
+                            <TextBlock Text="Hadir Hari Ini" Foreground="Gray"/>
+                        </StackPanel>
+                    </materialDesign:Card>
+
+                    <materialDesign:Card Width="220" Padding="20" Margin="0,0,20,20" UniformCornerRadius="10">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <materialDesign:PackIcon Kind="Coffee" Width="30" Height="30" Foreground="Orange"/>
+                            </StackPanel>
+                            <TextBlock Text="5" FontSize="36" FontWeight="Bold" Foreground="#333"/>
+                            <TextBlock Text="Sedang Cuti" Foreground="Gray"/>
+                        </StackPanel>
+                    </materialDesign:Card>
+
+                    <materialDesign:Card Width="220" Padding="20" Margin="0,0,20,20" UniformCornerRadius="10">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <materialDesign:PackIcon Kind="HospitalBox" Width="30" Height="30" Foreground="Red"/>
+                            </StackPanel>
+                            <TextBlock Text="2" FontSize="36" FontWeight="Bold" Foreground="#333"/>
+                            <TextBlock Text="Sakit" Foreground="Gray"/>
+                        </StackPanel>
+                    </materialDesign:Card>
+                </WrapPanel>
+
+                <materialDesign:Card Grid.Row="2" VerticalAlignment="Stretch" Padding="20" UniformCornerRadius="10">
+                    <StackPanel>
+                        <TextBlock Text="Aktivitas Terbaru" FontWeight="Bold" FontSize="16" Margin="0,0,0,15"/>
+                        <DataGrid AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="All">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Nama Pegawai" Width="*" Binding="{Binding Nama}" />
+                                <DataGridTextColumn Header="Waktu Masuk" Width="150" Binding="{Binding Waktu}" />
+                                <DataGridTextColumn Header="Status" Width="100" Binding="{Binding Status}" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <TextBlock Text="Belum ada data absensi hari ini." HorizontalAlignment="Center" Margin="0,50,0,0" Foreground="Gray" FontStyle="Italic"/>
+                    </StackPanel>
+                </materialDesign:Card>
+            </Grid>
+
+            <Grid x:Name="ViewDataPegawai" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Margin="0,0,0,20">
+                    <TextBlock Text="Persetujuan &amp; Data Pegawai" FontSize="28" FontWeight="Bold" Foreground="#333"/>
+                    <TextBlock Text="Terima atau tolak pengajuan pegawai di sini." Foreground="Gray" Margin="0,5,0,0"/>
+                </StackPanel>
+
+                <materialDesign:Card Grid.Row="1" Padding="0" UniformCornerRadius="8" materialDesign:ElevationAssist.Elevation="Dp2">
+                    <DataGrid x:Name="dgPengajuan" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                              materialDesign:DataGridAssist.CellPadding="15" HeadersVisibility="All">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="#" Binding="{Binding Id}" Width="50"/>
+
+                            <DataGridTemplateColumn Header="Pegawai" Width="1.5*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Kind="AccountCircle" VerticalAlignment="Center" Foreground="Gray" Margin="0,0,10,0"/>
+                                            <TextBlock Text="{Binding NamaPegawai}" FontWeight="Bold" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTextColumn Header="Jenis" Binding="{Binding Tipe}" Width="*"/>
+                            <DataGridTextColumn Header="Tanggal" Binding="{Binding Tanggal}" Width="*"/>
+                            <DataGridTextColumn Header="Keterangan" Binding="{Binding Keterangan}" Width="2*"/>
+
+                            <DataGridTemplateColumn Header="Status" Width="120">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{Binding StatusColor}" CornerRadius="10" Padding="10,4">
+                                            <TextBlock Text="{Binding Status}" Foreground="White" FontSize="11" HorizontalAlignment="Center" FontWeight="Bold"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="Aksi" Width="160">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" Visibility="{Binding ActionVisibility}">
+                                            <Button Style="{StaticResource MaterialDesignFloatingActionMiniButton}"
+                                                    Width="30" Height="30" Margin="0,0,10,0"
+                                                    Background="Green" BorderBrush="Green"
+                                                    ToolTip="Terima" Click="BtnTerima_Click" Tag="{Binding Id}">
+                                                <materialDesign:PackIcon Kind="Check" Width="15" Height="15"/>
+                                            </Button>
+
+                                            <Button Style="{StaticResource MaterialDesignFloatingActionMiniButton}"
+                                                    Width="30" Height="30"
+                                                    Background="Red" BorderBrush="Red"
+                                                    ToolTip="Tolak" Click="BtnTolak_Click" Tag="{Binding Id}">
+                                                <materialDesign:PackIcon Kind="Close" Width="15" Height="15"/>
+                                            </Button>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </materialDesign:Card>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

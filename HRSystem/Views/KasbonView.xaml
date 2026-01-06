@@ -1,0 +1,99 @@
+﻿<Window x:Class="HRSystem.Views.KasbonView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="Pengajuan Kasbon" Height="700" Width="1100"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+        TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+        Background="#F5F5F5" FontFamily="{DynamicResource MaterialDesignFont}">
+
+    <Grid Margin="30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,30">
+            <StackPanel>
+                <TextBlock Text="Pengajuan Kasbon" FontSize="28" FontWeight="Bold" Foreground="#1565C0"/>
+                <TextBlock Text="Dana darurat dan pinjaman karyawan" FontSize="14" Foreground="Gray" Margin="0,5,0,0"/>
+            </StackPanel>
+            <Button HorizontalAlignment="Right" VerticalAlignment="Top" Background="#1565C0" BorderBrush="#1565C0" Content="+ Ajukan Kasbon"/>
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="0,0,0,30">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <materialDesign:Card Grid.Column="0" Padding="20" Margin="0,0,15,0" UniformCornerRadius="10">
+                <Grid>
+                    <StackPanel>
+                        <TextBlock Text="Kasbon Aktif" FontSize="11" Foreground="#1565C0"/>
+                        <TextBlock Text="Rp 500.000" FontSize="26" FontWeight="Bold" Margin="0,5" Foreground="#333"/>
+                        <TextBlock Text="sisa tagihan" FontSize="10" Foreground="Gray"/>
+                    </StackPanel>
+                    <Border Background="#1565C0" CornerRadius="5" Width="40" Height="40" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <materialDesign:PackIcon Kind="CashMultiple" Foreground="White" Width="25" Height="25" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    </Border>
+                </Grid>
+            </materialDesign:Card>
+
+            <materialDesign:Card Grid.Column="1" Padding="20" Margin="7,0,7,0" UniformCornerRadius="10">
+                <Grid>
+                    <StackPanel>
+                        <TextBlock Text="Limit Tersedia" FontSize="11" Foreground="Green"/>
+                        <TextBlock Text="Rp 4.5Jt" FontSize="26" FontWeight="Bold" Margin="0,5" Foreground="#333"/>
+                        <TextBlock Text="dari total Rp 5Jt" FontSize="10" Foreground="Gray"/>
+                    </StackPanel>
+                    <Border Background="Green" CornerRadius="5" Width="40" Height="40" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <materialDesign:PackIcon Kind="WalletMembership" Foreground="White" Width="25" Height="25" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    </Border>
+                </Grid>
+            </materialDesign:Card>
+
+            <materialDesign:Card Grid.Column="2" Padding="20" Margin="15,0,0,0" UniformCornerRadius="10">
+                <Grid>
+                    <StackPanel>
+                        <TextBlock Text="Status Terakhir" FontSize="11" Foreground="Orange"/>
+                        <TextBlock Text="Pending" FontSize="26" FontWeight="Bold" Margin="0,5" Foreground="#333"/>
+                        <TextBlock Text="menunggu HRD" FontSize="10" Foreground="Gray"/>
+                    </StackPanel>
+                    <Border Background="Orange" CornerRadius="5" Width="40" Height="40" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <materialDesign:PackIcon Kind="ClipboardClock" Foreground="White" Width="25" Height="25" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    </Border>
+                </Grid>
+            </materialDesign:Card>
+        </Grid>
+
+        <DataGrid Grid.Row="3" x:Name="dgKasbon" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" HeadersVisibility="Column" Background="White" materialDesign:DataGridAssist.ColumnHeaderPadding="15">
+            <DataGrid.Resources>
+                <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource MaterialDesignDataGridColumnHeader}">
+                    <Setter Property="Foreground" Value="#1565C0"/>
+                    <Setter Property="FontWeight" Value="Bold"/>
+                </Style>
+            </DataGrid.Resources>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Tanggal" Binding="{Binding Tanggal}" Width="120" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnStyle}"/>
+                <DataGridTextColumn Header="Jumlah Pinjaman" Binding="{Binding Jumlah}" Width="140" FontWeight="Bold"/>
+                <DataGridTextColumn Header="Keperluan" Binding="{Binding Keperluan}" Width="*"/>
+                <DataGridTextColumn Header="Tenor" Binding="{Binding Tenor}" Width="80"/>
+                <DataGridTextColumn Header="Cicilan/Bulan" Binding="{Binding Cicilan}" Width="120"/>
+
+                <DataGridTemplateColumn Header="Status" Width="100">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Border Background="{Binding StatusBgColor}" CornerRadius="12" Padding="10,5" HorizontalAlignment="Center">
+                                <TextBlock Text="{Binding Status}" Foreground="White" FontSize="11" FontWeight="Bold"/>
+                            </Border>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</Window>
