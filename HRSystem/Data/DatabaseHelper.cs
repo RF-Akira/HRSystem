@@ -2,6 +2,7 @@
 using MySql.Data.MySqlClient;
 using System;
 using System.Collections.Generic;
+using System.Windows;
 
 namespace HRSystem.Data
 {
@@ -9,12 +10,21 @@ namespace HRSystem.Data
     {
         // Setting koneksi ke XAMPP
         private static string connectionString = "Server=localhost;Database=hrsystem;Uid=root;Pwd=;";
+        private static string serverConnectionString = "Server=localhost;Uid=root;Pwd=;";
 
         // Fungsi ini dipanggil saat Start: Membuat Tabel jika belum ada
         public static void InitializeDatabase()
         {
             try
             {
+                // 0. BUAT DATABASE JIKA BELUM ADA
+                using (var serverConn = new MySqlConnection(serverConnectionString))
+                {
+                    serverConn.Open();
+                    string sqlDb = "CREATE DATABASE IF NOT EXISTS hrsystem";
+                    using (var cmd = new MySqlCommand(sqlDb, serverConn)) { cmd.ExecuteNonQuery(); }
+                }
+
                 using (var connection = new MySqlConnection(connectionString))
                 {
                     connection.Open();
@@ -60,7 +70,7 @@ namespace HRSystem.Data
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine("Error Init DB: " + ex.Message);
+                MessageBox.Show("Error Init DB: " + ex.Message + "\nPastikan XAMPP (MySQL) sudah Aktif!", "Database Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -95,7 +105,11 @@ namespace HRSystem.Data
                     }
                 }
             }
-            catch { return null; }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Koneksi Database Gagal: " + ex.Message + "\nPastikan XAMPP nyala!", "Login Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                return null;
+            }
             return null;
         }
 

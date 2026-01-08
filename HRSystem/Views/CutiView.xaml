@@ -10,36 +10,42 @@
              TextElement.Foreground="{DynamicResource MaterialDesignBody}"
              Background="{DynamicResource MaterialDesignPaper}">
 
-    <Grid Margin="24">
+    <Grid Margin="32">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0" Margin="0,0,0,24">
+        <Grid Grid.Row="0" Margin="0,0,0,32">
             <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
                 <TextBlock Text="Pengajuan Cuti" 
-                           Style="{StaticResource MaterialDesignHeadline4TextBlock}" 
-                           FontWeight="Bold"/>
-                <TextBlock Text="Ajukan dan lihat riwayat cuti Anda" 
-                           Style="{StaticResource MaterialDesignBody1TextBlock}"
-                           Opacity="0.6" Margin="0,4,0,0"/>
+                           FontSize="28"
+                           FontWeight="Bold"
+                           Foreground="#1E293B"/>
+                <TextBlock Text="Kelola permohonan cuti dan izin Anda" 
+                           Foreground="#64748B"
+                           FontSize="14"
+                           Margin="0,4,0,0"/>
             </StackPanel>
 
             <Button HorizontalAlignment="Right"
                     VerticalAlignment="Center"
                     Style="{StaticResource MaterialDesignRaisedButton}"
-                    ToolTip="Buat pengajuan baru">
+                    materialDesign:ButtonAssist.CornerRadius="24"
+                    Background="#2563EB" BorderBrush="#2563EB"
+                    ToolTip="Buat pengajuan baru"
+                    Height="48" Padding="24,0"
+                    Click="BtnAjukan_Click">
                 <StackPanel Orientation="Horizontal">
                     <materialDesign:PackIcon Kind="Plus" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="Ajukan Baru" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                    <TextBlock Text="AJUKAN BARU" VerticalAlignment="Center" FontWeight="Bold" FontSize="13"/>
                 </StackPanel>
             </Button>
         </Grid>
 
-        <materialDesign:Card Grid.Row="1" Margin="0,0,0,24" UniformCornerRadius="8" materialDesign:ElevationAssist.Elevation="Dp2">
-            <Grid Height="50">
+        <materialDesign:Card Grid.Row="1" Margin="0,0,0,24" UniformCornerRadius="12" materialDesign:ElevationAssist.Elevation="Dp0" Background="Transparent" BorderThickness="0">
+            <Grid Height="48">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
@@ -47,59 +53,69 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <Border Grid.Column="0" Background="{DynamicResource PrimaryHueMidBrush}" CornerRadius="8,0,0,8">
-                    <TextBlock Text="Semua" 
-                               Foreground="{DynamicResource MaterialDesignPaper}" 
-                               FontWeight="Bold" 
-                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Border>
-
-                <Button Grid.Column="1" Content="Cuti Tahunan" Style="{StaticResource MaterialDesignFlatButton}" />
-                <Button Grid.Column="2" Content="Izin" Style="{StaticResource MaterialDesignFlatButton}" />
-                <Button Grid.Column="3" Content="Sakit" Style="{StaticResource MaterialDesignFlatButton}" />
+                <RadioButton Style="{StaticResource MaterialDesignTabRadioButton}" 
+                             IsChecked="True" Content="Semua" 
+                             BorderBrush="#2563EB" Background="#DBEAFE" Foreground="#1E40AF"
+                             Grid.Column="0" Margin="0,0,8,0"
+                             GroupName="FilterCuti" Tag="Semua" Checked="OnFilterChanged"/>
+                
+                <RadioButton Style="{StaticResource MaterialDesignTabRadioButton}" 
+                             Content="Cuti Tahunan" Grid.Column="1" Margin="0,0,8,0"
+                             GroupName="FilterCuti" Tag="Cuti Tahunan" Checked="OnFilterChanged"/>
+                
+                <RadioButton Style="{StaticResource MaterialDesignTabRadioButton}" 
+                             Content="Izin" Grid.Column="2" Margin="0,0,8,0"
+                             GroupName="FilterCuti" Tag="Izin" Checked="OnFilterChanged"/>
+                
+                <RadioButton Style="{StaticResource MaterialDesignTabRadioButton}" 
+                             Content="Sakit" Grid.Column="3"
+                             GroupName="FilterCuti" Tag="Sakit" Checked="OnFilterChanged"/>
             </Grid>
         </materialDesign:Card>
 
-        <materialDesign:Card Grid.Row="2" UniformCornerRadius="8" materialDesign:ElevationAssist.Elevation="Dp2" Padding="24">
+        <materialDesign:Card Grid.Row="2" UniformCornerRadius="16" materialDesign:ElevationAssist.Elevation="Dp2" Padding="0">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <Grid Grid.Row="0" Margin="0,0,0,24">
+                <!-- Toolbar -->
+                <Grid Grid.Row="0" Margin="24">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
                     <Border Grid.Column="0" 
-                            BorderBrush="{DynamicResource MaterialDesignDivider}" 
-                            BorderThickness="1" 
-                            CornerRadius="4" 
+                            Background="#F1F5F9"
+                            CornerRadius="8" 
                             Margin="0,0,16,0" 
-                            Padding="12,6">
+                            Padding="12,8">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <materialDesign:PackIcon Kind="Search" 
-                                                     Foreground="{DynamicResource PrimaryHueMidBrush}" 
+                                                     Foreground="#64748B" 
                                                      VerticalAlignment="Center" 
                                                      Width="20" Height="20"/>
-                            <TextBox Grid.Column="1" Margin="12,0,0,0"
-                                     materialDesign:HintAssist.Hint="Cari berdasarkan nama atau jenis..."
+                            <TextBox Grid.Column="1" Margin="12,0,0,0" x:Name="txtSearch"
+                                     materialDesign:HintAssist.Hint="Cari..."
                                      materialDesign:TextFieldAssist.DecorationVisibility="Hidden"
                                      BorderThickness="0" 
-                                     VerticalAlignment="Center"/>
+                                     Background="Transparent"
+                                     VerticalAlignment="Center"
+                                     TextChanged="OnSearchChanged"/>
                         </Grid>
                     </Border>
 
                     <Button Grid.Column="1"
                             Style="{StaticResource MaterialDesignOutlinedButton}"
-                            BorderBrush="{DynamicResource MaterialDesignDivider}"
-                            Foreground="{DynamicResource MaterialDesignBody}">
+                            BorderBrush="#E2E8F0"
+                            Foreground="#64748B"
+                            Height="40">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="FilterVariant" VerticalAlignment="Center" Margin="0,0,8,0"/>
                             <TextBlock Text="Filter" VerticalAlignment="Center"/>
@@ -114,38 +130,57 @@
                           IsReadOnly="True"
                           HeadersVisibility="Column"
                           GridLinesVisibility="Horizontal"
-                          Background="{DynamicResource MaterialDesignPaper}"
+                          Background="White"
                           BorderThickness="0"
                           VerticalGridLinesBrush="Transparent"
-                          HorizontalGridLinesBrush="{DynamicResource MaterialDesignDivider}">
+                          HorizontalGridLinesBrush="#F1F5F9"
+                          Padding="0,0,0,16"
+                          RowHeight="60">
 
                     <DataGrid.Resources>
                         <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource MaterialDesignDataGridColumnHeader}">
-                            <Setter Property="FontWeight" Value="Bold"/>
-                            <Setter Property="Foreground" Value="{DynamicResource PrimaryHueMidBrush}"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter Property="Foreground" Value="#64748B"/>
+                            <Setter Property="Margin" Value="24,0,0,8"/>
+                        </Style>
+                        <Style TargetType="DataGridCell" BasedOn="{StaticResource MaterialDesignDataGridCell}">
+                            <Setter Property="Padding" Value="24,0"/>
+                            <Setter Property="BorderThickness" Value="0"/>
+                            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
                         </Style>
                     </DataGrid.Resources>
 
                     <DataGrid.Columns>
-                        <DataGridTemplateColumn Header="Jenis" Width="140">
+                        <DataGridTemplateColumn Header="JENIS PENGAJUAN" Width="220">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <Border BorderBrush="{DynamicResource PrimaryHueMidBrush}" BorderThickness="1" CornerRadius="12" Padding="12,4" HorizontalAlignment="Left" Margin="0,8">
-                                        <TextBlock Text="{Binding Jenis}" Foreground="{DynamicResource PrimaryHueMidBrush}" FontSize="12" FontWeight="Medium"/>
-                                    </Border>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Border Width="40" Height="40" CornerRadius="8" Background="#EFF6FF" Margin="0,0,16,0">
+                                             <materialDesign:PackIcon Kind="FileDocumentOutline" Foreground="#3B82F6" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock Text="{Binding Jenis}" FontWeight="SemiBold" Foreground="#1E293B" VerticalAlignment="Center"/>
+                                    </StackPanel>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
-                        <DataGridTextColumn Header="Tgl Mulai" Binding="{Binding TglMulai}" Width="*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnStyle}"/>
-                        <DataGridTextColumn Header="Tgl Selesai" Binding="{Binding TglSelesai}" Width="*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnStyle}"/>
-                        <DataGridTextColumn Header="Durasi" Binding="{Binding Durasi}" Width="80" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnStyle}"/>
-                        <DataGridTextColumn Header="Alasan" Binding="{Binding Alasan}" Width="2*" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnStyle}"/>
+                        <DataGridTextColumn Header="MULAI" Binding="{Binding TglMulai}" Width="140" />
+                        <DataGridTextColumn Header="BERAKHIR" Binding="{Binding TglSelesai}" Width="140" />
+                        
+                        <DataGridTemplateColumn Header="DURASI" Width="100">
+                             <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Durasi}" FontWeight="Bold" Foreground="#64748B" VerticalAlignment="Center"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        
+                        <DataGridTextColumn Header="KETERANGAN" Binding="{Binding Alasan}" Width="*" />
 
-                        <DataGridTemplateColumn Header="Status" Width="120">
+                        <DataGridTemplateColumn Header="STATUS" Width="150">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <Border Background="{Binding WarnaStatus}" CornerRadius="12" Padding="12,4" HorizontalAlignment="Center">
+                                    <Border Background="{Binding WarnaStatus}" CornerRadius="16" Padding="12,6" HorizontalAlignment="Center">
                                         <TextBlock Text="{Binding Status}" Foreground="White" FontSize="11" FontWeight="Bold"/>
                                     </Border>
                                 </DataTemplate>

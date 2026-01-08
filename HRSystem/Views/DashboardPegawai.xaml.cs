@@ -1,5 +1,6 @@
 ﻿using HRSystem.Models;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace HRSystem.Views
 {
@@ -10,68 +11,54 @@ namespace HRSystem.Views
         public DashboardPegawai()
         {
             InitializeComponent();
+            NavigateToHome();
         }
 
         public DashboardPegawai(User user)
         {
             InitializeComponent();
             _userLogin = user;
-            if (_userLogin != null)
-            {
-                txtNamaSapaan.Text = $"Halo, {user.FullName}!";
-            }
+            NavigateToHome();
+        }
+
+        private void NavigateToHome()
+        {
+            var home = new DashboardHome();
+            if (_userLogin != null) home.SetUser(_userLogin);
+            MainContent.Content = home;
         }
 
         // ==========================================
-        // 1. BUKA CUTI (Tipe: UserControl)
+        // SINGLE PAGE NAVIGATION (SPA)
         // ==========================================
-        // Karena CutiView adalah UserControl, dia HARUS dibungkus Window baru
+        private void BukaDashboard(object sender, RoutedEventArgs e)
+        {
+            NavigateToHome();
+        }
+
         private void BukaCuti(object sender, RoutedEventArgs e)
         {
-            var window = new Window
-            {
-                Title = "Form Pengajuan Cuti",
-                Content = new CutiView(), // Masukkan UserControl ke sini
-                Width = 1100,
-                Height = 750,
-                WindowStartupLocation = WindowStartupLocation.CenterScreen
-            };
-            window.Show();
+            MainContent.Content = new CutiView();
         }
 
-        // ==========================================
-        // 2. BUKA LEMBUR (Tipe: Window)
-        // ==========================================
-        // Karena LemburView sudah berupa Window, panggil langsung .Show()
-        // Jangan dibungkus 'new Window { Content = ... }' lagi!
         private void BukaLembur(object sender, RoutedEventArgs e)
         {
-            var lemburWindow = new LemburView();
-            lemburWindow.Show();
+            MainContent.Content = new LemburView();
         }
 
-        // ==========================================
-        // 3. BUKA KASBON (Tipe: Window)
-        // ==========================================
         private void BukaKasbon(object sender, RoutedEventArgs e)
         {
-            var kasbonWindow = new KasbonView();
-            kasbonWindow.Show();
+            MainContent.Content = new KasbonView();
         }
 
-        // ==========================================
-        // 4. BUKA REIMBURSEMENT (Tipe: Window)
-        // ==========================================
         private void BukaReimbursement(object sender, RoutedEventArgs e)
         {
-            var reimburseWindow = new ReimbursementView();
-            reimburseWindow.Show();
+            MainContent.Content = new ReimbursementView();
         }
 
-        // 5. RESIGN
         private void BukaResign(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Fitur Resign akan segera hadir.", "Info", MessageBoxButton.OK, MessageBoxImage.Information);
+            MainContent.Content = new ResignView();
         }
 
         // LOGOUT

@@ -15,6 +15,7 @@ namespace HRSystem.Views
         {
             InitializeComponent();
             LoadDataApproval();
+            LoadAbsensiData();
         }
 
         private void LoadDataApproval()
@@ -24,36 +25,79 @@ namespace HRSystem.Views
             dgPengajuan.ItemsSource = listPengajuan;
         }
 
+        private void LoadAbsensiData()
+        {
+            var data = new List<AbsensiItem>
+            {
+                new AbsensiItem { Tanggal = "25 Okt 2023", Nama = "Budi Santoso", JamMasuk = "07:55", JamKeluar = "17:05", Status = "Hadir" },
+                new AbsensiItem { Tanggal = "25 Okt 2023", Nama = "Siti Aminah", JamMasuk = "08:10", JamKeluar = "17:00", Status = "Terlambat" },
+                new AbsensiItem { Tanggal = "25 Okt 2023", Nama = "Rudi Hartono", JamMasuk = "-", JamKeluar = "-", Status = "Alpa" },
+                new AbsensiItem { Tanggal = "24 Okt 2023", Nama = "Budi Santoso", JamMasuk = "07:50", JamKeluar = "17:10", Status = "Hadir" },
+                new AbsensiItem { Tanggal = "24 Okt 2023", Nama = "Siti Aminah", JamMasuk = "07:58", JamKeluar = "17:00", Status = "Hadir" },
+            };
+            dgAbsensi.ItemsSource = data;
+        }
+
         // --- NAVIGASI ---
         private void MenuDashboard_Click(object sender, RoutedEventArgs e)
         {
-            ViewDashboard.Visibility = Visibility.Visible;
-            ViewDataPegawai.Visibility = Visibility.Collapsed;
-            UpdateMenuColor(BtnMenuDashboard, BtnMenuPegawai);
+            ToggleView(ViewDashboard);
+            SetActiveMenu(BtnMenuDashboard, BtnMenuPegawai, BtnMenuAbsensi);
         }
 
         private void MenuPegawai_Click(object sender, RoutedEventArgs e)
         {
-            ViewDashboard.Visibility = Visibility.Collapsed;
-            ViewDataPegawai.Visibility = Visibility.Visible;
-            UpdateMenuColor(BtnMenuPegawai, BtnMenuDashboard);
+            ToggleView(ViewDataPegawai);
+            SetActiveMenu(BtnMenuPegawai, BtnMenuDashboard, BtnMenuAbsensi);
         }
 
-        private void UpdateMenuColor(Button btnAktif, Button btnNonAktif)
+        private void MenuAbsensi_Click(object sender, RoutedEventArgs e)
         {
-            btnAktif.Background = (Brush)new BrushConverter().ConvertFrom("#E3F2FD");
-            var iconAktif = (PackIcon)((StackPanel)btnAktif.Content).Children[0];
-            var textAktif = (TextBlock)((StackPanel)btnAktif.Content).Children[1];
-            iconAktif.Foreground = (Brush)new BrushConverter().ConvertFrom("#1565C0");
-            textAktif.Foreground = (Brush)new BrushConverter().ConvertFrom("#1565C0");
-            textAktif.FontWeight = FontWeights.Bold;
+            ToggleView(ViewAbsensi);
+            SetActiveMenu(BtnMenuAbsensi, BtnMenuDashboard, BtnMenuPegawai);
+        }
 
-            btnNonAktif.Background = Brushes.Transparent;
-            var iconNon = (PackIcon)((StackPanel)btnNonAktif.Content).Children[0];
-            var textNon = (TextBlock)((StackPanel)btnNonAktif.Content).Children[1];
-            iconNon.Foreground = Brushes.Gray;
-            textNon.Foreground = Brushes.Gray;
-            textNon.FontWeight = FontWeights.Normal;
+        private void BtnLogout_Click(object sender, RoutedEventArgs e)
+        {
+            new MainWindow().Show();
+            this.Close();
+        }
+
+        private void ToggleView(UIElement activeView)
+        {
+            if (ViewDashboard != null) ViewDashboard.Visibility = Visibility.Collapsed;
+            if (ViewDataPegawai != null) ViewDataPegawai.Visibility = Visibility.Collapsed;
+            if (ViewAbsensi != null) ViewAbsensi.Visibility = Visibility.Collapsed;
+
+            activeView.Visibility = Visibility.Visible;
+        }
+
+        private void SetActiveMenu(Button active, params Button[] inactives)
+        {
+            // Active State
+            active.Background = (Brush)new BrushConverter().ConvertFrom("#37474F")!; 
+            if (active.Content is StackPanel spAktif && spAktif.Children.Count > 1)
+            {
+                var iconAktif = (PackIcon)spAktif.Children[0];
+                var textAktif = (TextBlock)spAktif.Children[1];
+                iconAktif.Foreground = (Brush)new BrushConverter().ConvertFrom("#4FC3F7")!; 
+                textAktif.Foreground = Brushes.White;
+                textAktif.FontWeight = FontWeights.SemiBold;
+            }
+
+            // Inactive State
+            foreach(var btn in inactives)
+            {
+                btn.Background = Brushes.Transparent;
+                if (btn.Content is StackPanel spNon && spNon.Children.Count > 1)
+                {
+                    var iconNon = (PackIcon)spNon.Children[0];
+                    var textNon = (TextBlock)spNon.Children[1];
+                    iconNon.Foreground = Brushes.Gray;
+                    textNon.Foreground = Brushes.Gray;
+                    textNon.FontWeight = FontWeights.Normal;
+                }
+            }
         }
 
         // --- LOGIKA APPROVAL RIIL KE DATABASE ---
@@ -95,5 +139,18 @@ namespace HRSystem.Views
                 MessageBox.Show("Gagal memperbarui status di database. Periksa koneksi MySQL Anda.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
+    }
+
+    public class AbsensiItem
+    {
+        public string Tanggal { get; set; } = "";
+        public string Nama { get; set; } = "";
+        public string JamMasuk { get; set; } = "";
+        public string JamKeluar { get; set; } = "";
+        public string Status { get; set; } = "";
+        public string StatusColor => Status == "Hadir" ? "#10B981" : 
+                                     Status == "Terlambat" ? "#F59E0B" : 
+                                     Status == "Izin" ? "#3B82F6" : 
+                                     Status == "Alpa" ? "#EF4444" : "#64748B";
     }
 }

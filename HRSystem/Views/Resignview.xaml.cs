@@ -4,7 +4,7 @@ using System.Windows.Controls;
 
 namespace HRSystem.Views
 {
-    public partial class ResignView : Window
+    public partial class ResignView : UserControl
     {
         public ResignView()
         {
@@ -59,13 +59,19 @@ namespace HRSystem.Views
                 // TODO: Di sini masukkan kode untuk simpan ke Database
 
                 MessageBox.Show("Permohonan resign berhasil dikirim ke HRD.", "Sukses", MessageBoxButton.OK, MessageBoxImage.Information);
-                this.Close(); // Tutup window setelah sukses
+                // Reset Form
+                DpTanggalTerakhir.SelectedDate = null;
+                CmbAlasan.SelectedIndex = -1;
+                TxtDetail.Clear();
             }
         }
 
         private void BtnBatal_Click(object sender, RoutedEventArgs e)
         {
-            this.Close();
+             // Reset Form
+             DpTanggalTerakhir.SelectedDate = null;
+             CmbAlasan.SelectedIndex = -1;
+             TxtDetail.Clear();
         }
 
         private void ShowError(string message)

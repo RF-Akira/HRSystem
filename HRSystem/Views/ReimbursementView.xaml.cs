@@ -1,8 +1,8 @@
-﻿using System.Windows;
+﻿using System.Windows.Controls;
 
 namespace HRSystem.Views
 {
-    public partial class ReimbursementView : Window
+    public partial class ReimbursementView : UserControl
     {
         public ReimbursementView()
         {

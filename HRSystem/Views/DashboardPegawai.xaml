@@ -14,7 +14,14 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <Border Grid.Column="0" Background="White" BorderBrush="#EEEEEE" BorderThickness="0,0,1,0">
+        <!-- SIDEBAR -->
+        <Border Grid.Column="0">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#0F172A" Offset="0.0"/>
+                    <GradientStop Color="#1E293B" Offset="1.0"/>
+                </LinearGradientBrush>
+            </Border.Background>
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -22,82 +29,77 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <StackPanel Grid.Row="0" Margin="20,30,20,20">
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                        <materialDesign:PackIcon Kind="Fingerprint" Foreground="#1565C0" VerticalAlignment="Center" Margin="0,0,10,0" Width="25" Height="25"/>
-                        <TextBlock Text="E-ABSENSI" FontSize="18" FontWeight="Bold" Foreground="#333" VerticalAlignment="Center"/>
-                    </StackPanel>
-
-                    <Border BorderBrush="#1565C0" BorderThickness="1" CornerRadius="5" Padding="10" Background="#E3F2FD" Margin="0,10,0,0">
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                            <materialDesign:PackIcon Kind="AccountTie" Margin="0,0,5,0" Foreground="#1565C0"/>
-                            <TextBlock Text="Role: Pegawai" FontWeight="Bold" Foreground="#1565C0"/>
+                <!-- Sidebar Header -->
+                <StackPanel Grid.Row="0" Margin="25,50,20,50">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="40" Height="40" CornerRadius="12" Background="White" Margin="0,0,16,0">
+                            <materialDesign:PackIcon Kind="HexagonMultiple" Foreground="#0F172A" VerticalAlignment="Center" HorizontalAlignment="Center" Width="24" Height="24"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                             <TextBlock Text="HR PORTAL" FontSize="18" FontWeight="Bold" Foreground="White" />
+                             <TextBlock Text="SELF SERVICE" Foreground="#64748B" FontSize="10" FontWeight="Bold" Margin="0,4,0,0"/>
                         </StackPanel>
-                    </Border>
+                    </StackPanel>
                 </StackPanel>
 
-                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="10,0">
+                <!-- Navigation Menu -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Hidden">
+                    <StackPanel Margin="16,0">
 
-                        <Button Style="{StaticResource MaterialDesignFlatButton}" Height="50" 
-                                Background="#1565C0" Foreground="White" 
-                                materialDesign:ButtonAssist.CornerRadius="10" Margin="0,5">
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Width="200">
-                                <materialDesign:PackIcon Kind="ViewDashboard" Margin="0,0,15,0"/>
-                                <TextBlock Text="Dashboard" FontWeight="Bold"/>
+                        <TextBlock Text="OVERVIEW" Margin="16,0,0,12" Foreground="#64748B" FontSize="11" FontWeight="Bold"/>
+
+                        <Button Click="BukaDashboard" Style="{StaticResource MaterialDesignFlatButton}" Height="50" 
+                                Background="#334155" Foreground="White" 
+                                materialDesign:ButtonAssist.CornerRadius="12" Margin="0,0,0,8"
+                                HorizontalContentAlignment="Left" Padding="20,0">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="ViewDashboard" Margin="0,0,16,0" Foreground="#38BDF8"/>
+                                <TextBlock Text="Dashboard" FontWeight="SemiBold"/>
                             </StackPanel>
                         </Button>
 
-                        <TextBlock Text="Pengajuan" Margin="15,15,0,5" Foreground="Gray" FontSize="11" FontWeight="Bold"/>
+                        <TextBlock Text="MENU UTAMA" Margin="16,24,0,12" Foreground="#64748B" FontSize="11" FontWeight="Bold"/>
 
-                        <Button Click="BukaCuti" Style="{StaticResource MaterialDesignFlatButton}" Height="45" HorizontalContentAlignment="Left" Foreground="#555">
+                        <Button Click="BukaCuti" Style="{StaticResource MaterialDesignFlatButton}" Height="50" HorizontalContentAlignment="Left" Foreground="#94A3B8" Padding="20,0" materialDesign:ButtonAssist.CornerRadius="12" Margin="0,0,0,4">
                             <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Kind="CalendarAccount" Margin="0,0,15,0" Foreground="#1565C0"/>
+                                <materialDesign:PackIcon Kind="CalendarCheck" Margin="0,0,16,0"/>
                                 <TextBlock Text="Cuti &amp; Izin"/>
                             </StackPanel>
                         </Button>
 
-                        <Button Click="BukaLembur" Style="{StaticResource MaterialDesignFlatButton}" Height="45" HorizontalContentAlignment="Left" Foreground="#555">
+                        <Button Click="BukaLembur" Style="{StaticResource MaterialDesignFlatButton}" Height="50" HorizontalContentAlignment="Left" Foreground="#94A3B8" Padding="20,0" materialDesign:ButtonAssist.CornerRadius="12" Margin="0,0,0,4">
                             <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Kind="ClockTimeFourOutline" Margin="0,0,15,0" Foreground="Orange"/>
+                                <materialDesign:PackIcon Kind="ClockTimeFiveOutline" Margin="0,0,16,0"/>
                                 <TextBlock Text="Lembur"/>
                             </StackPanel>
                         </Button>
 
-                        <Button Click="BukaKasbon" Style="{StaticResource MaterialDesignFlatButton}" Height="45" HorizontalContentAlignment="Left" Foreground="#555">
+                        <Button Click="BukaKasbon" Style="{StaticResource MaterialDesignFlatButton}" Height="50" HorizontalContentAlignment="Left" Foreground="#94A3B8" Padding="20,0" materialDesign:ButtonAssist.CornerRadius="12" Margin="0,0,0,4">
                             <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Kind="CashMultiple" Margin="0,0,15,0" Foreground="Green"/>
+                                <materialDesign:PackIcon Kind="Finance" Margin="0,0,16,0"/>
                                 <TextBlock Text="Kasbon"/>
                             </StackPanel>
                         </Button>
 
-                        <Button Click="BukaReimbursement" Style="{StaticResource MaterialDesignFlatButton}" Height="45" HorizontalContentAlignment="Left" Foreground="#555">
+                        <Button Click="BukaReimbursement" Style="{StaticResource MaterialDesignFlatButton}" Height="50" HorizontalContentAlignment="Left" Foreground="#94A3B8" Padding="20,0" materialDesign:ButtonAssist.CornerRadius="12" Margin="0,0,0,4">
                             <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Kind="ReceiptText" Margin="0,0,15,0" Foreground="Purple"/>
+                                <materialDesign:PackIcon Kind="ReceiptTextCheck" Margin="0,0,16,0"/>
                                 <TextBlock Text="Reimbursement"/>
                             </StackPanel>
                         </Button>
 
-                        <Button Click="BukaResign" Style="{StaticResource MaterialDesignFlatButton}" Height="45" HorizontalContentAlignment="Left" Foreground="#555">
+                        <Button Click="BukaResign" Style="{StaticResource MaterialDesignFlatButton}" Height="50" HorizontalContentAlignment="Left" Foreground="#EF4444" Padding="20,0" materialDesign:ButtonAssist.CornerRadius="12" Margin="0,24,0,4">
                             <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Kind="ExitRun" Margin="0,0,15,0" Foreground="Red"/>
+                                <materialDesign:PackIcon Kind="ExitToApp" Margin="0,0,16,0"/>
                                 <TextBlock Text="Resign"/>
-                            </StackPanel>
-                        </Button>
-
-                        <Separator Margin="10,15"/>
-
-                        <Button Style="{StaticResource MaterialDesignFlatButton}" Height="45" HorizontalContentAlignment="Left" Foreground="Gray">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Kind="Account" Margin="0,0,15,0"/>
-                                <TextBlock Text="Profil Saya"/>
                             </StackPanel>
                         </Button>
 
                     </StackPanel>
                 </ScrollViewer>
 
-                <Border Grid.Row="2" BorderBrush="#EEEEEE" BorderThickness="0,1,0,0" Padding="15">
+                <!-- Sidebar Footer (Profile) -->
+                <Border Grid.Row="2" Margin="20,0,20,30" Background="#334155" CornerRadius="16" Padding="12">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
@@ -105,80 +107,32 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <Border Width="40" Height="40" CornerRadius="20" Background="#1565C0" Margin="0,0,10,0">
-                            <TextBlock Text="BS" Foreground="White" VerticalAlignment="Center" HorizontalAlignment="Center" FontWeight="Bold"/>
+                        <Border Width="36" Height="36" CornerRadius="12" Background="#475569" Margin="0,0,12,0">
+                            <TextBlock Text="BS" Foreground="White" VerticalAlignment="Center" HorizontalAlignment="Center" FontWeight="Bold" FontSize="12"/>
                         </Border>
 
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock Text="Budi Santoso" FontWeight="Bold" FontSize="14"/>
-                            <TextBlock Text="IT Staff" FontSize="11" Foreground="Gray"/>
+                            <TextBlock Text="Budi Santoso" FontWeight="Bold" Foreground="White" FontSize="13"/>
+                            <TextBlock Text="Pegawai" FontSize="11" Foreground="#94A3B8"/>
                         </StackPanel>
 
-                        <Button Click="BtnLogout_Click" Grid.Column="2" Style="{StaticResource MaterialDesignIconForegroundButton}" Foreground="Red" ToolTip="Keluar">
-                            <materialDesign:PackIcon Kind="Logout"/>
+                        <Button Click="BtnLogout_Click" Grid.Column="2" 
+                                Style="{StaticResource MaterialDesignIconForegroundButton}" 
+                                Foreground="#F87171" ToolTip="Keluar" Width="24" Height="24">
+                            <materialDesign:PackIcon Kind="Logout" Width="18" Height="18"/>
                         </Button>
                     </Grid>
                 </Border>
             </Grid>
         </Border>
 
-        <Grid Grid.Column="1" Margin="40">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
-
-            <StackPanel Grid.Row="0" Margin="0,0,0,20">
-                <TextBlock x:Name="txtNamaSapaan" Text="Halo, Pegawai!" FontSize="28" FontWeight="Bold" Foreground="#333"/>
-                <TextBlock Text="Silakan ambil foto untuk melakukan absensi hari ini." Foreground="Gray" Margin="0,5,0,0"/>
-            </StackPanel>
-
-            <materialDesign:Card Grid.Row="1" Padding="0" UniformCornerRadius="15" Margin="0,0,0,30" materialDesign:ElevationAssist.Elevation="Dp2">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="400"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-
-                    <Border Grid.Column="0" Background="Black" CornerRadius="15,0,0,15" Height="300">
-                        <Grid>
-                            <Image x:Name="imgCameraPreview" Stretch="UniformToFill"/>
-                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                <materialDesign:PackIcon Kind="CameraOff" Width="50" Height="50" Foreground="Gray" HorizontalAlignment="Center"/>
-                                <TextBlock Text="Kamera Belum Aktif" Foreground="Gray" Margin="0,10,0,0"/>
-                            </StackPanel>
-                            <Button VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="20"
-                                    Style="{StaticResource MaterialDesignFloatingActionMiniButton}"
-                                    ToolTip="Nyalakan Kamera" Background="White" BorderBrush="White">
-                                <materialDesign:PackIcon Kind="Camera" Foreground="#1565C0"/>
-                            </Button>
-                        </Grid>
-                    </Border>
-
-                    <StackPanel Grid.Column="1" Margin="30" VerticalAlignment="Center">
-                        <TextBlock Text="WAKTU SEKARANG" Foreground="Gray" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center"/>
-                        <TextBlock Text="08:30" FontSize="50" FontWeight="Bold" Foreground="#1565C0" HorizontalAlignment="Center" Margin="0,5"/>
-                        <TextBlock Text="Selasa, 06 Jan 2026" FontSize="16" Foreground="#555" HorizontalAlignment="Center" Margin="0,0,0,30"/>
-
-                        <Button Height="50" materialDesign:ButtonAssist.CornerRadius="10" Background="#1565C0" BorderBrush="#1565C0" Margin="0,0,0,10">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Kind="FaceRecognition" Margin="0,0,10,0"/>
-                                <TextBlock Text="AMBIL FOTO &amp; MASUK"/>
-                            </StackPanel>
-                        </Button>
-
-                        <Button Height="50" materialDesign:ButtonAssist.CornerRadius="10" Background="#EEEEEE" BorderBrush="#EEEEEE" Foreground="Gray">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Kind="Logout" Margin="0,0,10,0"/>
-                                <TextBlock Text="ABSEN PULANG"/>
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
-                </Grid>
-            </materialDesign:Card>
-
-            <TextBlock Grid.Row="2" Text="Sistem Siap." HorizontalAlignment="Center" Foreground="Gray" VerticalAlignment="Top"/>
+        <!-- MAIN CONTENT -->
+        <Grid Grid.Column="1" Margin="30">
+            <!-- Navigation Host with Transition -->
+            <materialDesign:TransitioningContent x:Name="MainContent" 
+                                                 OpeningEffect="{materialDesign:TransitionEffect Kind=SlideInFromBottom, Duration=0:0:0.4}">
+                 <!-- Content will be injected here via Code Behind -->
+            </materialDesign:TransitioningContent>
         </Grid>
     </Grid>
 </Window>
