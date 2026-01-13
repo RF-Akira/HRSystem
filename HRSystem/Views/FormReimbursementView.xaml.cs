@@ -1,6 +1,5 @@
-﻿using HRSystem.Data;
-using HRSystem.Models;
-using System;
+﻿using HRSystem.Models;
+using MySql.Data.MySqlClient; // Library Database
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
@@ -11,6 +10,7 @@ namespace HRSystem.Views
     public partial class FormReimbursementView : Window
     {
         private User _currentUser;
+        private const string ConnectionString = "server=localhost;user=root;password=;database=hrsystem";
 
         public FormReimbursementView(User user)
         {
@@ -19,7 +19,7 @@ namespace HRSystem.Views
             DpTanggal.SelectedDate = DateTime.Today; // Default hari ini
         }
 
-        // Validasi hanya angka
+        // Validasi hanya angka saat mengetik
         private void TxtNominal_PreviewTextInput(object sender, TextCompositionEventArgs e)
         {
             Regex regex = new Regex("[^0-9]+");
@@ -38,35 +38,52 @@ namespace HRSystem.Views
                 return;
             }
 
-            // 2. Ambil Data
-            if (CmbKategori.SelectedItem is not ComboBoxItem selectedKategori || selectedKategori.Content == null)
+            // 2. Ambil Data dari Form
+            if (CmbKategori.SelectedItem is not ComboBoxItem selectedKategori || selectedKategori.Content == null) return;
+
+            // Parsing Nominal (Pastikan Angka)
+            if (!decimal.TryParse(TxtNominal.Text, out decimal nominal))
             {
-                return; // Safety check
+                MessageBox.Show("Nominal harus berupa angka valid.");
+                return;
             }
 
-            long nominal = long.Parse(TxtNominal.Text);
-            string strNominal = "Rp " + nominal.ToString("N0");
             string kategori = selectedKategori.Content.ToString() ?? "-";
-            string keterangan = TxtKeterangan.Text;
+            string detailKet = TxtKeterangan.Text;
 
-            // 3. Format Simpan: "NOMINAL|KATEGORI|KETERANGAN"
-            string dataGabungan = $"{strNominal}|{kategori}|{keterangan}";
+            // Gabungkan Kategori dan Keterangan agar Admin tahu ini kategori apa
+            // Format: [Transportasi] Naik Grab ke Client
+            string keteranganFinal = $"[{kategori}] {detailKet}";
 
-            string nama = _currentUser.FullName ?? "Pegawai";
-            string tglTransaksi = DpTanggal.SelectedDate.Value.ToString("dd MMM yyyy");
-
-            // 4. Simpan ke Database
-            bool sukses = DatabaseHelper.AddPengajuan(_currentUser.Id, nama, "Reimbursement", dataGabungan, tglTransaksi);
-
-            if (sukses)
+            try
             {
+                using (MySqlConnection conn = new MySqlConnection(ConnectionString))
+                {
+                    conn.Open();
+
+                    // 3. Simpan ke Database (Tabel 'pengajuan')
+                    string sql = @"INSERT INTO pengajuan 
+                                   (user_id, jenis, tanggal_mulai, nominal, keterangan, status) 
+                                   VALUES (@uid, 'Reimbursement', @tgl, @nom, @ket, 'Pending')";
+
+                    using (MySqlCommand cmd = new MySqlCommand(sql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@uid", _currentUser.Id);
+                        cmd.Parameters.AddWithValue("@tgl", DpTanggal.SelectedDate.Value.ToString("yyyy-MM-dd"));
+                        cmd.Parameters.AddWithValue("@nom", nominal);        // Masuk kolom DECIMAL
+                        cmd.Parameters.AddWithValue("@ket", keteranganFinal); // Masuk kolom TEXT
+
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+
                 MessageBox.Show("Klaim Reimbursement berhasil diajukan!", "Sukses", MessageBoxButton.OK, MessageBoxImage.Information);
-                this.DialogResult = true;
+                this.DialogResult = true; // Beritahu window induk untuk refresh data
                 this.Close();
             }
-            else
+            catch (Exception ex)
             {
-                MessageBox.Show("Gagal menyimpan data.", "Error");
+                MessageBox.Show("Gagal menyimpan data: " + ex.Message, "Error Database");
             }
         }
 

@@ -1,5 +1,5 @@
-﻿using HRSystem.Data;
-using HRSystem.Models;
+﻿using HRSystem.Models;
+using MySql.Data.MySqlClient; // Library Database
 using System;
 using System.Text.RegularExpressions;
 using System.Windows;
@@ -11,12 +11,14 @@ namespace HRSystem.Views
     public partial class FormKasbonView : Window
     {
         private User _currentUser;
+        private const string ConnectionString = "server=localhost;user=root;password=;database=hrsystem";
 
         public FormKasbonView(User user)
         {
             InitializeComponent();
             _currentUser = user;
 
+            // Event Handler untuk Update Otomatis Estimasi
             CmbTenor.SelectionChanged += HitungEstimasi;
             TxtNominal.TextChanged += HitungEstimasi;
         }
@@ -29,7 +31,6 @@ namespace HRSystem.Views
 
         private void HitungEstimasi(object sender, EventArgs e)
         {
-            // PERBAIKAN: Cek null dengan aman menggunakan pola "is"
             if (long.TryParse(TxtNominal.Text, out long nominal) &&
                 CmbTenor.SelectedItem is ComboBoxItem selectedItem &&
                 selectedItem.Content != null)
@@ -48,6 +49,7 @@ namespace HRSystem.Views
 
         private void BtnKirim_Click(object sender, RoutedEventArgs e)
         {
+            // 1. Validasi
             if (string.IsNullOrWhiteSpace(TxtNominal.Text) ||
                 CmbTenor.SelectedItem == null ||
                 string.IsNullOrWhiteSpace(TxtKeperluan.Text))
@@ -56,39 +58,45 @@ namespace HRSystem.Views
                 return;
             }
 
-            // PERBAIKAN: Safe casting untuk menghindari warning CS8600/CS8602
-            if (CmbTenor.SelectedItem is not ComboBoxItem selectedItem || selectedItem.Content == null)
-            {
-                MessageBox.Show("Pilih tenor yang valid.", "Error");
-                return;
-            }
+            if (CmbTenor.SelectedItem is not ComboBoxItem selectedItem || selectedItem.Content == null) return;
 
-            long nominal = long.Parse(TxtNominal.Text);
+            // 2. Ambil Data
+            decimal nominal = decimal.Parse(TxtNominal.Text);
             string tenor = selectedItem.Content.ToString() ?? "1 Bulan";
-
-            int bulan = int.Parse(tenor.Split(' ')[0]);
-            long cicilan = nominal / bulan;
-
-            string strNominal = "Rp " + nominal.ToString("N0");
-            string strCicilan = "Rp " + cicilan.ToString("N0");
             string keperluan = TxtKeperluan.Text;
 
-            string dataGabungan = $"{strNominal}|{tenor}|{strCicilan}|{keperluan}";
+            // Format Keterangan: [Tenor: 6 Bulan] Keperluan Bla Bla
+            string keteranganFinal = $"[Tenor: {tenor}] {keperluan}";
 
-            string nama = _currentUser.FullName ?? "Pegawai";
-            string tgl = DateTime.Now.ToString("dd MMM yyyy");
-
-            bool sukses = DatabaseHelper.AddPengajuan(_currentUser.Id, nama, "Kasbon", dataGabungan, tgl);
-
-            if (sukses)
+            try
             {
+                using (MySqlConnection conn = new MySqlConnection(ConnectionString))
+                {
+                    conn.Open();
+
+                    // 3. Simpan ke Tabel 'pengajuan'
+                    string sql = @"INSERT INTO pengajuan 
+                                   (user_id, jenis, tanggal_mulai, nominal, keterangan, status) 
+                                   VALUES (@uid, 'Kasbon', @tgl, @nom, @ket, 'Pending')";
+
+                    using (MySqlCommand cmd = new MySqlCommand(sql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@uid", _currentUser.Id);
+                        cmd.Parameters.AddWithValue("@tgl", DateTime.Now.ToString("yyyy-MM-dd"));
+                        cmd.Parameters.AddWithValue("@nom", nominal);        // Simpan Nominal (DECIMAL)
+                        cmd.Parameters.AddWithValue("@ket", keteranganFinal); // Simpan Detail (TEXT)
+
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+
                 MessageBox.Show("Pengajuan Kasbon Berhasil!", "Sukses", MessageBoxButton.OK, MessageBoxImage.Information);
                 this.DialogResult = true;
                 this.Close();
             }
-            else
+            catch (Exception ex)
             {
-                MessageBox.Show("Gagal menyimpan ke database.", "Error");
+                MessageBox.Show("Error Database: " + ex.Message);
             }
         }
 

@@ -1,16 +1,15 @@
-﻿using HRSystem.Data;
-using HRSystem.Models;
+﻿using HRSystem.Models;
+using MySql.Data.MySqlClient;
 using System;
 using System.Collections.Generic;
 using System.Windows;
-using System.Linq; // Untuk FindAll
-using System.Text.RegularExpressions; // Untuk parsing angka
 
 namespace HRSystem.Views
 {
     public partial class KasbonView : Window
     {
         private User _currentUser;
+        private const string ConnectionString = "server=localhost;user=root;password=;database=hrsystem";
 
         public KasbonView(User user)
         {
@@ -23,105 +22,96 @@ namespace HRSystem.Views
         {
             if (_currentUser == null) return;
 
-            // 1. Ambil data dari DB
-            var rawData = DatabaseHelper.GetPengajuanByUser(_currentUser.Id);
-            var dataKasbon = rawData.FindAll(x => x.Tipe == "Kasbon");
-
             var listTampilan = new List<KasbonItem>();
-
-            // Variabel Statistik
-            long limitTotal = 5000000; // Limit Default 5 Juta
-            long kasbonAktif = 0;
+            decimal kasbonAktif = 0;
+            decimal limitTotal = 5000000; // Limit 5 Juta
             string statusTerakhir = "-";
 
-            // Ambil status item pertama (paling baru) jika ada
-            if (dataKasbon.Count > 0)
+            try
             {
-                statusTerakhir = dataKasbon[0].Status ?? "-";
-            }
-
-            foreach (var item in dataKasbon)
-            {
-                string rawInfo = item.Keterangan ?? "";
-
-                // Default values
-                string nominalStr = "-";
-                string tenor = "-";
-                string cicilanStr = "-";
-                string keperluan = rawInfo;
-                long nominalAngka = 0;
-
-                // 2. PECAH DATA (Format: "NOMINAL|TENOR|CICILAN|KEPERLUAN")
-                if (rawInfo.Contains("|"))
+                using (MySqlConnection conn = new MySqlConnection(ConnectionString))
                 {
-                    var parts = rawInfo.Split('|');
-                    if (parts.Length >= 4)
-                    {
-                        nominalStr = parts[0]; // "Rp 5.000.000"
-                        tenor = parts[1];
-                        cicilanStr = parts[2];
-                        keperluan = parts[3];
+                    conn.Open();
+                    string sql = "SELECT * FROM pengajuan WHERE user_id=@uid AND jenis='Kasbon' ORDER BY tanggal_mulai DESC";
 
-                        // Bersihkan string Rupiah menjadi angka murni untuk perhitungan
-                        string bersih = Regex.Replace(nominalStr, "[^0-9]", "");
-                        long.TryParse(bersih, out nominalAngka);
+                    using (MySqlCommand cmd = new MySqlCommand(sql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@uid", _currentUser.Id);
+
+                        using (MySqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                string status = reader.GetString("status");
+                                string keterangan = reader.IsDBNull(reader.GetOrdinal("keterangan")) ? "-" : reader.GetString("keterangan");
+                                decimal nominal = reader.GetDecimal("nominal");
+                                DateTime tgl = reader.GetDateTime("tanggal_mulai");
+
+                                // Update Statistik
+                                if (status != "Rejected" && status != "Lunas")
+                                {
+                                    kasbonAktif += nominal;
+                                }
+                                if (statusTerakhir == "-") statusTerakhir = status; // Ambil yang paling baru
+
+                                string warnaStatus = "#808080";
+                                if (status == "Approved") warnaStatus = "#4CAF50";
+                                if (status == "Rejected") warnaStatus = "#F44336";
+                                if (status == "Pending") warnaStatus = "#FF9800";
+
+                                listTampilan.Add(new KasbonItem
+                                {
+                                    Tanggal = tgl.ToString("dd MMM yyyy"),
+                                    Jumlah = "Rp " + nominal.ToString("N0"),
+                                    Keperluan = keterangan,
+                                    Status = status,
+                                    StatusBgColor = warnaStatus,
+
+                                    // Default (karena detail tenor ada di dalam keterangan)
+                                    Tenor = "-",
+                                    Cicilan = "-"
+                                });
+                            }
+                        }
                     }
                 }
 
-                // 3. Hitung Kasbon Aktif
-                // Jika status bukan "Ditolak" dan bukan "Lunas", anggap aktif (mengurangi limit)
-                if (item.Status != "Ditolak" && item.Status != "Lunas")
-                {
-                    kasbonAktif += nominalAngka;
-                }
+                dgKasbon.ItemsSource = listTampilan;
 
-                listTampilan.Add(new KasbonItem
-                {
-                    Tanggal = item.Tanggal,
-                    Jumlah = nominalStr,
-                    Tenor = tenor,
-                    Cicilan = cicilanStr,
-                    Keperluan = keperluan,
-                    Status = item.Status,
-                    StatusBgColor = new Pengajuan { Status = item.Status }.StatusColor
-                });
+                // Update Statistik UI
+                if (TxtKasbonAktif != null) TxtKasbonAktif.Text = "Rp " + kasbonAktif.ToString("N0");
+
+                decimal sisa = limitTotal - kasbonAktif;
+                if (sisa < 0) sisa = 0;
+                if (TxtLimit != null) TxtLimit.Text = "Rp " + sisa.ToString("N0");
+
+                if (TxtStatus != null) TxtStatus.Text = statusTerakhir;
             }
-
-            dgKasbon.ItemsSource = listTampilan;
-
-            // 4. Update UI Kartu Statistik
-            TxtKasbonAktif.Text = "Rp " + kasbonAktif.ToString("N0");
-
-            long sisaLimit = limitTotal - kasbonAktif;
-            if (sisaLimit < 0) sisaLimit = 0; // Jaga-jaga
-            TxtLimit.Text = "Rp " + sisaLimit.ToString("N0");
-
-            TxtStatus.Text = statusTerakhir;
+            catch (Exception ex)
+            {
+                MessageBox.Show("Gagal memuat data: " + ex.Message);
+            }
         }
 
-        // Event Tombol "+ Ajukan Kasbon"
+        // --- TOMBOL AJUKAN ---
         private void BtnAjukanHeader_Click(object sender, RoutedEventArgs e)
         {
-            // Buka Form Input Kasbon
             var form = new FormKasbonView(_currentUser);
-            bool? result = form.ShowDialog();
-
-            if (result == true)
+            if (form.ShowDialog() == true)
             {
-                LoadRiwayatKasbon(); // Refresh tabel & statistik setelah simpan
+                LoadRiwayatKasbon(); // Refresh
             }
         }
+    }
 
-        // Model khusus tabel ini
-        public class KasbonItem
-        {
-            public string? Tanggal { get; set; }
-            public string? Jumlah { get; set; }
-            public string? Keperluan { get; set; }
-            public string? Tenor { get; set; }
-            public string? Cicilan { get; set; }
-            public string? Status { get; set; }
-            public string? StatusBgColor { get; set; }
-        }
+    public class KasbonItem
+    {
+        public string? Tanggal { get; set; }
+        public string? Jumlah { get; set; }
+        public string? Keperluan { get; set; }
+        public string? Tenor { get; set; }
+        public string? Cicilan { get; set; }
+        public string? Status { get; set; }
+        public string? StatusBgColor { get; set; }
     }
 }

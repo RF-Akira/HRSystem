@@ -1,7 +1,5 @@
 ﻿using HRSystem.Models;
 using MySql.Data.MySqlClient;
-using System;
-using System.Collections.Generic;
 
 namespace HRSystem.Data
 {
@@ -92,7 +90,7 @@ namespace HRSystem.Data
             return null;
         }
 
-        // --- NEW: ADD USER (REGISTER) ---
+        // --- USER MANAGEMENT ---
         public static bool AddUser(string username, string password, string fullname, string role)
         {
             try
@@ -100,7 +98,6 @@ namespace HRSystem.Data
                 using (var conn = new MySqlConnection(connectionString))
                 {
                     conn.Open();
-                    // Check if username exists
                     string check = "SELECT COUNT(*) FROM Users WHERE Username=@u";
                     using (var cmdCheck = new MySqlCommand(check, conn))
                     {
@@ -123,7 +120,57 @@ namespace HRSystem.Data
             catch { return false; }
         }
 
-        // --- PENGAJUAN (SUBMISSION) ---
+        public static List<User> GetAllUsers()
+        {
+            List<User> list = new List<User>();
+            try
+            {
+                using (var conn = new MySqlConnection(connectionString))
+                {
+                    conn.Open();
+                    string query = "SELECT * FROM Users ORDER BY FullName ASC";
+                    using (var cmd = new MySqlCommand(query, conn))
+                    {
+                        using (var reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                list.Add(new User
+                                {
+                                    Id = Convert.ToInt32(reader["Id"]),
+                                    Username = reader["Username"].ToString(),
+                                    Password = reader["Password"].ToString(),
+                                    FullName = reader["FullName"].ToString(),
+                                    Role = reader["Role"].ToString()
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+            catch { }
+            return list;
+        }
+
+        public static bool DeleteUser(int id)
+        {
+            try
+            {
+                using (var conn = new MySqlConnection(connectionString))
+                {
+                    conn.Open();
+                    string query = "DELETE FROM Users WHERE Id=@id";
+                    using (var cmd = new MySqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@id", id);
+                        return cmd.ExecuteNonQuery() > 0;
+                    }
+                }
+            }
+            catch { return false; }
+        }
+
+        // --- PENGAJUAN ---
         public static bool AddPengajuan(int userId, string nama, string tipe, string ket, string tgl)
         {
             try
@@ -183,9 +230,6 @@ namespace HRSystem.Data
             catch { return false; }
         }
 
-        // --- GET DATA ---
-
-        // Get All Data (For Admin Approval List)
         public static List<Pengajuan> GetDaftarPengajuan()
         {
             List<Pengajuan> list = new List<Pengajuan>();
@@ -211,7 +255,6 @@ namespace HRSystem.Data
             return list;
         }
 
-        // Get Data By User (For Employee History)
         public static List<Pengajuan> GetPengajuanByUser(int userId)
         {
             List<Pengajuan> list = new List<Pengajuan>();
@@ -238,9 +281,6 @@ namespace HRSystem.Data
             return list;
         }
 
-        // --- NEW: FOR ADMIN DASHBOARD WIDGETS ---
-
-        // Get 5 Most Recent Activities
         public static List<Pengajuan> GetRecentActivity()
         {
             List<Pengajuan> list = new List<Pengajuan>();
@@ -266,7 +306,6 @@ namespace HRSystem.Data
             return list;
         }
 
-        // Count Total Employees
         public static int GetTotalPegawai()
         {
             try
@@ -284,7 +323,79 @@ namespace HRSystem.Data
             catch { return 0; }
         }
 
-        // --- HELPER ---
+        // --- ATTENDANCE / ABSENSI (NEW) ---
+
+        // 1. Create Table & Insert Dummy Data
+        public static void CreateAbsensiTable()
+        {
+            try
+            {
+                using (var conn = new MySqlConnection(connectionString))
+                {
+                    conn.Open();
+                    string sql = @"CREATE TABLE IF NOT EXISTS Absensi (
+                        Id INT AUTO_INCREMENT PRIMARY KEY,
+                        UserId INT,
+                        NamaPegawai VARCHAR(100),
+                        Tanggal VARCHAR(20),
+                        WaktuMasuk VARCHAR(20),
+                        WaktuKeluar VARCHAR(20),
+                        Status VARCHAR(50)
+                    )";
+                    using (var cmd = new MySqlCommand(sql, conn)) { cmd.ExecuteNonQuery(); }
+
+                    // Insert Dummy Data if Empty
+                    string check = "SELECT COUNT(*) FROM Absensi";
+                    using (var cmdCheck = new MySqlCommand(check, conn))
+                    {
+                        if (Convert.ToInt64(cmdCheck.ExecuteScalar()) == 0)
+                        {
+                            string dummy = "INSERT INTO Absensi (UserId, NamaPegawai, Tanggal, WaktuMasuk, WaktuKeluar, Status) VALUES " +
+                                "('2', 'Budi Santoso', '06 Jan 2026', '07:55', '17:05', 'Tepat Waktu')," +
+                                "('2', 'Budi Santoso', '05 Jan 2026', '08:15', '17:00', 'Terlambat')," +
+                                "('2', 'Budi Santoso', '04 Jan 2026', '07:50', '17:10', 'Tepat Waktu')";
+                            using (var cmdIn = new MySqlCommand(dummy, conn)) { cmdIn.ExecuteNonQuery(); }
+                        }
+                    }
+                }
+            }
+            catch { }
+        }
+
+        // 2. Get Attendance Report
+        public static List<AbsensiRecord> GetLaporanAbsensi()
+        {
+            List<AbsensiRecord> list = new List<AbsensiRecord>();
+            try
+            {
+                using (var conn = new MySqlConnection(connectionString))
+                {
+                    conn.Open();
+                    string query = "SELECT * FROM Absensi ORDER BY Id DESC";
+                    using (var cmd = new MySqlCommand(query, conn))
+                    {
+                        using (var reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                list.Add(new AbsensiRecord
+                                {
+                                    Id = Convert.ToInt32(reader["Id"]),
+                                    NamaPegawai = reader["NamaPegawai"].ToString(),
+                                    Tanggal = reader["Tanggal"].ToString(),
+                                    WaktuMasuk = reader["WaktuMasuk"].ToString(),
+                                    WaktuKeluar = reader["WaktuKeluar"].ToString(),
+                                    Status = reader["Status"].ToString()
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+            catch { }
+            return list;
+        }
+
         private static Pengajuan MapReaderToPengajuan(MySqlDataReader reader)
         {
             return new Pengajuan
@@ -297,5 +408,18 @@ namespace HRSystem.Data
                 Status = reader["Status"]?.ToString()
             };
         }
+    }
+
+    // --- MODEL FOR ATTENDANCE ---
+    public class AbsensiRecord
+    {
+        public int Id { get; set; }
+        public string? NamaPegawai { get; set; }
+        public string? Tanggal { get; set; }
+        public string? WaktuMasuk { get; set; }
+        public string? WaktuKeluar { get; set; }
+        public string? Status { get; set; } // Tepat Waktu / Terlambat
+
+        public string StatusColor => Status == "Terlambat" ? "Red" : "Green";
     }
 }

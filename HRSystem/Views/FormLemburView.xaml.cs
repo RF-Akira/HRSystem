@@ -1,5 +1,5 @@
-﻿using HRSystem.Data;
-using HRSystem.Models;
+﻿using HRSystem.Models;
+using MySql.Data.MySqlClient;
 using System;
 using System.Windows;
 
@@ -8,65 +8,61 @@ namespace HRSystem.Views
     public partial class FormLemburView : Window
     {
         private User _currentUser;
+        private const string ConnectionString = "server=localhost;user=root;password=;database=hrsystem";
 
         public FormLemburView(User user)
         {
             InitializeComponent();
             _currentUser = user;
+            DpTanggal.SelectedDate = DateTime.Today; // Default Hari Ini
         }
 
         private void BtnKirim_Click(object sender, RoutedEventArgs e)
         {
             // 1. Validasi Input
-            if (DpTanggal.SelectedDate == null ||
-                TpMulai.SelectedTime == null ||
-                TpSelesai.SelectedTime == null ||
-                string.IsNullOrWhiteSpace(TxtAlasan.Text))
+            if (DpTanggal.SelectedDate == null || TpMulai.SelectedTime == null || TpSelesai.SelectedTime == null || string.IsNullOrWhiteSpace(TxtAlasan.Text))
             {
                 MessageBox.Show("Mohon lengkapi semua data lembur.", "Peringatan", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
-            // 2. Hitung Durasi
+            // 2. Format Keterangan: [18:00 - 20:00] Mengerjakan Laporan
+            // Format ini PENTING agar bisa dibaca otomatis oleh sistem Admin & Tabel Pegawai
             DateTime jamMulai = TpMulai.SelectedTime.Value;
             DateTime jamSelesai = TpSelesai.SelectedTime.Value;
 
-            // Cek jika jam selesai lebih kecil (lembur lewat tengah malam)
-            if (jamSelesai < jamMulai)
+            string formatJam = $"[{jamMulai:HH:mm} - {jamSelesai:HH:mm}]";
+            string keteranganFinal = $"{formatJam} {TxtAlasan.Text}";
+
+            try
             {
-                jamSelesai = jamSelesai.AddDays(1);
-            }
+                using (MySqlConnection conn = new MySqlConnection(ConnectionString))
+                {
+                    conn.Open();
 
-            TimeSpan durasi = jamSelesai - jamMulai;
-            double totalJam = Math.Round(durasi.TotalHours, 1);
+                    // 3. Simpan ke Database (UPDATE: Tambah created_at)
+                    // created_at = NOW() penting agar jam input tercatat real-time
+                    string sql = @"INSERT INTO pengajuan 
+                                   (user_id, jenis, tanggal_mulai, keterangan, status, nominal, created_at) 
+                                   VALUES (@uid, 'Lembur', @tgl, @ket, 'Pending', 0, NOW())";
 
-            if (totalJam <= 0)
-            {
-                MessageBox.Show("Durasi lembur tidak valid.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
-            }
+                    using (MySqlCommand cmd = new MySqlCommand(sql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@uid", _currentUser.Id);
+                        cmd.Parameters.AddWithValue("@tgl", DpTanggal.SelectedDate.Value.ToString("yyyy-MM-dd"));
+                        cmd.Parameters.AddWithValue("@ket", keteranganFinal);
 
-            // 3. Format Data untuk Database
-            // Format: "18:00 - 22:00 (4 Jam) | Mengerjakan Laporan"
-            // Kita simpan ini di kolom 'Keterangan' agar bisa di-parse nanti
-            string formatWaktu = $"{jamMulai:HH:mm} - {jamSelesai:HH:mm} ({totalJam} Jam)";
-            string keteranganLengkap = $"{formatWaktu} | {TxtAlasan.Text}";
+                        cmd.ExecuteNonQuery();
+                    }
+                }
 
-            string nama = _currentUser.FullName ?? "Pegawai";
-            string tanggal = DpTanggal.SelectedDate.Value.ToString("dd MMM yyyy");
-
-            // 4. Simpan
-            bool sukses = DatabaseHelper.AddPengajuan(_currentUser.Id, nama, "Lembur", keteranganLengkap, tanggal);
-
-            if (sukses)
-            {
-                MessageBox.Show($"Lembur ({totalJam} Jam) berhasil diajukan!", "Sukses", MessageBoxButton.OK, MessageBoxImage.Information);
-                this.DialogResult = true;
+                MessageBox.Show("Pengajuan Lembur Berhasil!", "Sukses", MessageBoxButton.OK, MessageBoxImage.Information);
+                this.DialogResult = true; // Sinyal ke window sebelumnya untuk refresh tabel
                 this.Close();
             }
-            else
+            catch (Exception ex)
             {
-                MessageBox.Show("Gagal menyimpan data.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("Error Database: " + ex.Message);
             }
         }
 

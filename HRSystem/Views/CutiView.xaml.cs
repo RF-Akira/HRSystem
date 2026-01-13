@@ -1,27 +1,22 @@
-﻿using HRSystem.Data;
-using HRSystem.Models;
+﻿using HRSystem.Models;
+using MySql.Data.MySqlClient;
 using System;
 using System.Collections.Generic;
 using System.Windows;
-using System.Windows.Controls;
-using System.Linq; // Penting untuk fungsi .Where()
+using System.Linq;
 
 namespace HRSystem.Views
 {
-    public partial class CutiView : UserControl
+    public partial class CutiView : Window
     {
         private User? _currentUser;
+        private const string ConnectionString = "server=localhost;user=root;password=;database=hrsystem";
 
-        // Variabel untuk menyimpan SEMUA data asli sebelum difilter
         private List<CutiViewModel> _masterDataList = new List<CutiViewModel>();
 
-        public CutiView()
+        public CutiView(User user)
         {
             InitializeComponent();
-        }
-
-        public CutiView(User user) : this()
-        {
             _currentUser = user;
             LoadRiwayatCuti();
         }
@@ -29,97 +24,113 @@ namespace HRSystem.Views
         private void LoadRiwayatCuti()
         {
             if (_currentUser == null) return;
-
-            var rawData = DatabaseHelper.GetPengajuanByUser(_currentUser.Id);
-
-            var filteredData = rawData.FindAll(x =>
-                (x.Tipe != null && x.Tipe.Contains("Cuti")) ||
-                (x.Tipe != null && x.Tipe.Contains("Sakit")) ||
-                (x.Tipe != null && x.Tipe.Contains("Izin"))
-            );
-
-            // Reset Master List
             _masterDataList.Clear();
 
-            foreach (var item in filteredData)
+            try
             {
-                string rawTgl = item.Tanggal ?? "-";
-                string tglMulai = rawTgl;
-                string tglSelesai = rawTgl;
-                string durasi = "-";
+                using (MySqlConnection conn = new MySqlConnection(ConnectionString))
+                {
+                    conn.Open();
 
-                // Logika Pemecah Tanggal
-                if (rawTgl.Contains("(") && rawTgl.Contains(")"))
-                {
-                    int start = rawTgl.IndexOf("(") + 1;
-                    int end = rawTgl.IndexOf(")");
-                    durasi = rawTgl.Substring(start, end - start);
-                    rawTgl = rawTgl.Substring(0, start - 1).Trim();
-                }
-                else
-                {
-                    durasi = "1 Hari";
-                }
+                    // Ambil data Cuti/Sakit/Izin
+                    string sql = @"SELECT * FROM pengajuan 
+                                   WHERE user_id=@uid 
+                                   AND (jenis LIKE '%Cuti%' OR jenis LIKE '%Sakit%' OR jenis LIKE '%Izin%') 
+                                   ORDER BY tanggal_mulai DESC";
 
-                if (rawTgl.Contains("-"))
-                {
-                    var parts = rawTgl.Split('-');
-                    if (parts.Length >= 2)
+                    using (MySqlCommand cmd = new MySqlCommand(sql, conn))
                     {
-                        tglMulai = parts[0].Trim();
-                        tglSelesai = parts[1].Trim();
+                        cmd.Parameters.AddWithValue("@uid", _currentUser.Id);
+
+                        using (MySqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                string jenis = reader.GetString("jenis");
+                                string status = reader.GetString("status");
+                                string alasan = reader.IsDBNull(reader.GetOrdinal("keterangan")) ? "-" : reader.GetString("keterangan");
+
+                                DateTime tglMulai = reader.GetDateTime("tanggal_mulai");
+
+                                // Cek tanggal selesai
+                                DateTime tglSelesai = tglMulai;
+                                if (!reader.IsDBNull(reader.GetOrdinal("tanggal_selesai")))
+                                {
+                                    tglSelesai = reader.GetDateTime("tanggal_selesai");
+                                }
+
+                                // --- PERBAIKAN RUMUS DURASI ---
+                                // Menghitung selisih murni (Tanpa +1)
+                                // Contoh: Tgl 14 - Tgl 13 = 1 Hari
+                                int durasiHari = (tglSelesai - tglMulai).Days;
+
+                                // Safety Check: Jika user pilih tanggal yang sama (13 ke 13), hasilnya 0.
+                                // Kita ubah jadi 1 agar tidak aneh ("0 Hari").
+                                if (durasiHari == 0)
+                                {
+                                    durasiHari = 1;
+                                }
+
+                                string durasiStr = $"{durasiHari} Hari";
+
+                                // Warna Status
+                                string warnaStatus = "#808080";
+                                if (status == "Approved") warnaStatus = "#4CAF50";
+                                if (status == "Rejected") warnaStatus = "#F44336";
+                                if (status == "Pending") warnaStatus = "#FF9800";
+
+                                _masterDataList.Add(new CutiViewModel
+                                {
+                                    Jenis = jenis,
+                                    TglMulai = tglMulai.ToString("dd MMM yyyy"),
+                                    TglSelesai = tglSelesai.ToString("dd MMM yyyy"),
+                                    Durasi = durasiStr,
+                                    Alasan = alasan,
+                                    Status = status,
+                                    WarnaStatus = warnaStatus
+                                });
+                            }
+                        }
                     }
                 }
 
-                // Masukkan ke Master List
-                _masterDataList.Add(new CutiViewModel
-                {
-                    Jenis = item.Tipe,
-                    TglMulai = tglMulai,
-                    TglSelesai = tglSelesai,
-                    Durasi = durasi,
-                    Alasan = item.Keterangan,
-                    Status = item.Status,
-                    WarnaStatus = new Pengajuan { Status = item.Status }.StatusColor
-                });
+                // Tampilkan ke Grid
+                DaftarCutiGrid.ItemsSource = _masterDataList;
             }
-
-            // Tampilkan Semua Data di Awal
-            DaftarCutiGrid.ItemsSource = _masterDataList;
+            catch (Exception ex)
+            {
+                MessageBox.Show("Gagal memuat data: " + ex.Message);
+            }
         }
 
-        // --- LOGIKA FILTER TOMBOL ---
+        // --- FILTER TOMBOL ---
         private void BtnFilter_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is Button btn && btn.Tag is string filterType)
+            if (sender is System.Windows.Controls.Button btn && btn.Tag is string filterType)
             {
                 if (filterType == "Semua")
                 {
-                    // Tampilkan Semua
                     DaftarCutiGrid.ItemsSource = _masterDataList;
                 }
                 else
                 {
-                    // Filter berdasarkan Jenis yang mengandung kata kunci (Cuti/Sakit/Izin)
                     var hasilFilter = _masterDataList
                         .Where(x => x.Jenis != null && x.Jenis.Contains(filterType))
                         .ToList();
-
                     DaftarCutiGrid.ItemsSource = hasilFilter;
                 }
             }
         }
 
+        // --- TOMBOL AJUKAN BARU ---
         private void BtnAjukan_Click(object sender, RoutedEventArgs e)
         {
             if (_currentUser == null) return;
 
             FormCutiView form = new FormCutiView(_currentUser);
-            bool? result = form.ShowDialog();
-
-            if (result == true)
+            if (form.ShowDialog() == true) // Jika berhasil submit
             {
-                LoadRiwayatCuti();
+                LoadRiwayatCuti(); // Refresh data
             }
         }
     }
